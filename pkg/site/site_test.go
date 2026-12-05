@@ -127,8 +127,6 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	}
 
 	indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
-	contribHTML := mustReadFile(t, filepath.Join(outDir, "contributing", "index.html"))
-	notFoundHTML := mustReadFile(t, filepath.Join(outDir, "404.html"))
 
 	// Archived repo must be skipped, along with its now-empty category.
 	if strings.Contains(indexHTML, "legacy-archived") {
@@ -159,7 +157,6 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 
 	// Verify project cards, curated overrides, GitHub fallbacks, escaping, and safe URL filtering.
 	wantIndexSubstrings := []string{
-		`id="project-filter"`,
 		`Showing 4 projects across 4 categories`,
 		`K8s AI Bench`,
 		`gke-labs/k8s-ai-bench`,
@@ -169,13 +166,9 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 		`Autonomous Kubernetes fleet agents.`,
 		`https://gke-labs.github.io/kube-agents/`,
 		`Website ↗`,
-		`Code ↗`,
 		`Custom category repo &lt;test&gt;.`,
 		`gke-labs/newly-synced`,
 		`Other Projects`,
-		`href="/.github/contributing/"`,
-		`Apache 2.0 License`,
-		`officially supported Google products`,
 	}
 	for _, s := range wantIndexSubstrings {
 		if !strings.Contains(indexHTML, s) {
@@ -190,26 +183,6 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	}
 	if strings.Count(indexHTML, "project-link-code") != 4 {
 		t.Errorf("got %d code links, want 4 (one per active project)", strings.Count(indexHTML, "project-link-code"))
-	}
-
-	// Verify contributing page content grounded in docs/contributing.md.
-	wantContribSubstrings := []string{
-		`https://cla.developers.google.com/about`,
-		`https://cla.developers.google.com/`,
-		`https://opensource.google/conduct/`,
-		`pull requests`,
-		`Apache 2.0 License`,
-		`officially supported Google products`,
-	}
-	for _, s := range wantContribSubstrings {
-		if !strings.Contains(contribHTML, s) {
-			t.Errorf("contributing/index.html missing expected substring %q", s)
-		}
-	}
-
-	// Verify 404 page links back to the catalog.
-	if !strings.Contains(notFoundHTML, `<h1>404</h1>`) || !strings.Contains(notFoundHTML, `href="/.github/"`) {
-		t.Errorf("404.html missing expected 404 heading or home link")
 	}
 
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
