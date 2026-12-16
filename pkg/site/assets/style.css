@@ -553,3 +553,300 @@ a:hover {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* Dense Landscape page */
+.page-wide .container {
+  max-width: 96rem;
+  padding: 0 0.85rem;
+}
+
+.page-wide .header-inner {
+  min-height: 2.85rem;
+}
+
+.page-wide .main-content {
+  padding-top: 0.65rem;
+  padding-bottom: 0.9rem;
+}
+
+.page-wide .site-footer {
+  padding: 0.65rem 0;
+  font-size: 0.78rem;
+}
+
+.page-wide .footer-inner {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.landscape-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.landscape-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.landscape-heading h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--color-heading);
+}
+
+.landscape-count {
+  margin: 0;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+}
+
+.landscape-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+#landscape-filter {
+  width: 14rem;
+  padding: 0.3rem 0.65rem;
+  font: 0.84rem var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+}
+
+#landscape-filter:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(0, 173, 216, 0.16);
+  outline: none;
+}
+
+.landscape-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  font: 500 0.8rem var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.landscape-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-high);
+  text-decoration: none;
+}
+
+.landscape-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+@media (min-width: 720px) {
+  .landscape-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1120px) {
+  .landscape-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .landscape-span-4 { grid-column: span 4; }
+  .landscape-span-3 { grid-column: span 3; }
+}
+
+.cat-1 { --cat-accent: #0092b8; }
+.cat-2 { --cat-accent: #6d28d9; }
+.cat-3 { --cat-accent: #0f766e; }
+.cat-4 { --cat-accent: #b45309; }
+.cat-5 { --cat-accent: #be123c; }
+.cat-6 { --cat-accent: #4338ca; }
+.cat-other { --cat-accent: #475569; }
+
+.landscape-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--cat-accent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.landscape-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--cat-accent) 9%, var(--color-bg));
+}
+
+.landscape-box-head h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landscape-box-count {
+  font: 600 0.74rem var(--font-mono);
+  color: var(--cat-accent);
+  flex-shrink: 0;
+}
+
+.landscape-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.4rem;
+}
+
+@media (min-width: 540px) {
+  .landscape-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .landscape-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.landscape-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-height: 5.15rem;
+  min-width: 0;
+  padding: 0.4rem 0.28rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 110ms ease, transform 110ms ease, opacity 130ms ease, box-shadow 110ms ease;
+}
+
+.landscape-tile:hover {
+  border-color: var(--cat-accent);
+  box-shadow: 0 2px 8px rgba(15, 23, 33, 0.08);
+  transform: translateY(-1px);
+}
+
+.landscape-tile.is-dimmed {
+  opacity: 0.18;
+  filter: grayscale(85%);
+}
+
+.landscape-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 5px;
+  font: 700 0.72rem var(--font-mono);
+  color: var(--cat-accent);
+  background: color-mix(in srgb, var(--cat-accent) 13%, var(--color-bg));
+  border: 1px solid color-mix(in srgb, var(--cat-accent) 30%, transparent);
+}
+
+.landscape-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.landscape-meta {
+  font: 0.7rem/1 var(--font-mono);
+  color: var(--color-muted);
+}
+
+.landscape-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(15, 23, 33, 0.22);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.landscape-dialog::backdrop {
+  background: rgba(15, 23, 33, 0.45);
+}
+
+.dlg-head,
+.dlg-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dlg-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  color: var(--color-heading);
+}
+
+.dlg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+
+.dlg-pill {
+  padding: 0.15rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999rem;
+}
+
+.dlg-desc {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.dlg-foot {
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.dlg-links,
+.dlg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}

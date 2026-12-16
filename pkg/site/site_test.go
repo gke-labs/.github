@@ -111,6 +111,7 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 
 	requiredFiles := []string{
 		"index.html",
+		filepath.Join("landscape", "index.html"),
 		filepath.Join("contributing", "index.html"),
 		"404.html",
 		"style.css",
@@ -183,6 +184,26 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	}
 	if strings.Count(indexHTML, "project-link-code") != 4 {
 		t.Errorf("got %d code links, want 4 (one per active project)", strings.Count(indexHTML, "project-link-code"))
+	}
+
+	landscapeHTML := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
+	if strings.Contains(landscapeHTML, "legacy-archived") {
+		t.Errorf("landscape/index.html should not contain archived repo legacy-archived")
+	}
+	if strings.Contains(landscapeHTML, "javascript:alert") {
+		t.Errorf("landscape/index.html must not emit unsafe javascript: homepage URL")
+	}
+	for _, s := range []string{
+		`4 projects · 4 categories`,
+		`data-slug="gke-labs/k8s-ai-bench"`,
+		`data-homepage="https://gke-labs.github.io/k8s-ai-bench/"`,
+		`data-homepage-label="Leaderboard"`,
+		`data-description="Custom category repo &lt;test&gt;."`,
+		`data-slug="gke-labs/newly-synced"`,
+	} {
+		if !strings.Contains(landscapeHTML, s) {
+			t.Errorf("landscape/index.html missing expected substring %q", s)
+		}
 	}
 
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
@@ -411,6 +432,10 @@ func TestGenerateEmptyProjectsDir(t *testing.T) {
 	indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
 	if !strings.Contains(indexHTML, "No active public projects are listed yet.") {
 		t.Errorf("index.html missing empty-state message")
+	}
+	landscapeHTML := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
+	if !strings.Contains(landscapeHTML, "No active public projects are listed yet.") {
+		t.Errorf("landscape/index.html missing empty-state message")
 	}
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
 }

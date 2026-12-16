@@ -1,0 +1,189 @@
+{{define "content"}}
+<section class="landscape-bar" aria-label="Landscape controls">
+  <div class="landscape-heading">
+    <h1>GKE Labs Landscape</h1>
+    <p class="landscape-count" aria-live="polite" data-total="{{.TotalProjects}}" data-categories="{{len .Categories}}">
+      {{.TotalProjects}} {{if eq .TotalProjects 1}}project{{else}}projects{{end}} · {{len .Categories}} {{if eq (len .Categories) 1}}category{{else}}categories{{end}}
+    </p>
+  </div>
+  <div class="landscape-controls">
+    <label class="landscape-search-label" for="landscape-filter">
+      <span class="sr-only">Filter landscape projects</span>
+      <input id="landscape-filter" type="search" placeholder="Filter projects… (/)" autocomplete="off">
+    </label>
+    <button id="landscape-clear" class="landscape-btn" type="button" hidden>Clear</button>
+    <a class="landscape-btn" href="{{url "/"}}">List view →</a>
+  </div>
+</section>
+
+<p class="catalog-empty"{{if gt .TotalProjects 0}} hidden{{end}}>
+  {{if eq .TotalProjects 0}}No active public projects are listed yet.{{else}}No projects match your filter.{{end}}
+</p>
+
+{{if gt .TotalProjects 0}}
+<div class="landscape-grid" aria-label="GKE Labs project landscape">
+  {{range $cat := .Categories}}
+  <section class="landscape-box landscape-span-{{$cat.LandscapeSpan}} {{$cat.Accent}}" data-category="{{$cat.ID}}">
+    <div class="landscape-box-head" title="{{$cat.Summary}}">
+      <h2 id="{{$cat.ID}}">{{$cat.Title}}</h2>
+      <span class="landscape-box-count">{{len $cat.Projects}}</span>
+    </div>
+    <div class="landscape-tiles landscape-cols-{{$cat.LandscapeCols}}">
+      {{range $cat.Projects}}
+      <button
+        type="button"
+        class="landscape-tile"
+        data-search="{{.SearchText}}"
+        data-title="{{.Title}}"
+        data-slug="{{.Slug}}"
+        data-category="{{$cat.Title}}"
+        data-description="{{.Description}}"
+        data-repo="{{.RepoURL}}"
+        data-homepage="{{.Homepage}}"
+        data-homepage-label="{{.HomepageLabel}}"
+        data-language="{{.Language}}"
+        title="{{.Title}}{{if .Description}} — {{.Description}}{{end}}"
+      >
+        <span class="landscape-monogram" aria-hidden="true">{{.Initials}}</span>
+        <span class="landscape-name">{{.Title}}</span>
+        <span class="landscape-meta">{{if .Language}}{{.Language}}{{else}}OSS{{end}}{{if .Homepage}} · ↗{{end}}</span>
+      </button>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</div>
+{{end}}
+
+<dialog id="landscape-dialog" class="landscape-dialog" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="dlg-title"></h2>
+      <code id="dlg-slug" class="project-repo"></code>
+    </div>
+    <button id="dlg-close" class="landscape-btn" type="button" aria-label="Close details">Esc</button>
+  </div>
+  <div id="dlg-meta" class="dlg-meta"></div>
+  <p id="dlg-desc" class="dlg-desc"></p>
+  <div class="dlg-foot">
+    <div id="dlg-links" class="dlg-links"></div>
+    <div class="dlg-nav">
+      <button id="dlg-prev" class="landscape-btn" type="button">← Prev</button>
+      <button id="dlg-next" class="landscape-btn" type="button">Next →</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  // TODO(security): Content-Security-Policy and frame-ancestors headers are enforced by the static site host (GitHub Pages).
+  const input = document.getElementById('landscape-filter');
+  const clearBtn = document.getElementById('landscape-clear');
+  const countEl = document.querySelector('.landscape-count');
+  const emptyEl = document.querySelector('.catalog-empty');
+  const dialog = document.getElementById('landscape-dialog');
+  if (!input || !countEl || !emptyEl || !dialog) return;
+
+  const boxes = Array.from(document.querySelectorAll('.landscape-box'));
+  const tiles = Array.from(document.querySelectorAll('.landscape-tile'));
+  const total = Number(countEl.getAttribute('data-total') || '0');
+  const totalCats = Number(countEl.getAttribute('data-categories') || '0');
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  let activeIndex = -1;
+
+  const isSafeURL = (raw) => {
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const applyFilter = () => {
+    const q = input.value.trim().toLowerCase();
+    clearBtn.hidden = !q;
+    let matched = 0;
+    for (const box of boxes) {
+      let boxMatches = 0;
+      const boxTiles = Array.from(box.querySelectorAll('.landscape-tile'));
+      for (const tile of boxTiles) {
+        const ok = !q || (tile.getAttribute('data-search') || '').includes(q);
+        tile.classList.toggle('is-dimmed', Boolean(q) && !ok);
+        if (ok) boxMatches += 1;
+      }
+      const badge = box.querySelector('.landscape-box-count');
+      if (badge) badge.textContent = q ? `${boxMatches}/${boxTiles.length}` : String(boxTiles.length);
+      matched += boxMatches;
+    }
+    emptyEl.hidden = total === 0 ? false : matched > 0;
+    countEl.textContent = q
+      ? `Matching ${matched} of ${total} ${plural(total, 'project', 'projects')}`
+      : `${total} ${plural(total, 'project', 'projects')} · ${totalCats} ${plural(totalCats, 'category', 'categories')}`;
+  };
+
+  const openTile = (tile) => {
+    activeIndex = tiles.indexOf(tile);
+    document.getElementById('dlg-title').textContent = tile.getAttribute('data-title') || '';
+    document.getElementById('dlg-slug').textContent = tile.getAttribute('data-slug') || '';
+    document.getElementById('dlg-desc').textContent = tile.getAttribute('data-description') || 'Experimental GKE Labs repository.';
+
+    const meta = document.getElementById('dlg-meta');
+    meta.replaceChildren();
+    for (const text of [tile.getAttribute('data-category'), tile.getAttribute('data-language')]) {
+      if (!text) continue;
+      const pill = document.createElement('span');
+      pill.className = 'dlg-pill';
+      pill.textContent = text;
+      meta.appendChild(pill);
+    }
+
+    const links = document.getElementById('dlg-links');
+    links.replaceChildren();
+    const hp = tile.getAttribute('data-homepage') || '';
+    const hpLabel = tile.getAttribute('data-homepage-label') || 'Website';
+    const repo = tile.getAttribute('data-repo') || '';
+    if (hp && isSafeURL(hp)) {
+      const a = document.createElement('a');
+      a.className = 'project-link project-link-website';
+      a.href = hp;
+      a.textContent = `${hpLabel} ↗`;
+      links.appendChild(a);
+    }
+    if (repo && isSafeURL(repo)) {
+      const a = document.createElement('a');
+      a.className = 'project-link project-link-code';
+      a.href = repo;
+      a.textContent = 'Code ↗';
+      links.appendChild(a);
+    }
+    if (!dialog.open) dialog.showModal();
+  };
+
+  const stepTile = (delta) => {
+    const pool = tiles.filter((t) => !t.classList.contains('is-dimmed'));
+    const list = pool.length ? pool : tiles;
+    if (!list.length) return;
+    const cur = list.indexOf(tiles[activeIndex]);
+    openTile(list[(cur < 0 ? 0 : cur + delta + list.length) % list.length]);
+  };
+
+  for (const tile of tiles) tile.addEventListener('click', () => openTile(tile));
+  input.addEventListener('input', applyFilter);
+  clearBtn.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
+  document.getElementById('dlg-close').addEventListener('click', () => dialog.close());
+  document.getElementById('dlg-prev').addEventListener('click', () => stepTile(-1));
+  document.getElementById('dlg-next').addEventListener('click', () => stepTile(1));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (dialog.open) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepTile(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepTile(1); }
+    } else if (e.key === '/' && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+})();
+</script>
+{{end}}

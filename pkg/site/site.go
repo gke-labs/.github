@@ -47,13 +47,14 @@ type Options struct {
 
 // ProjectCard holds resolved display fields for a single repository card.
 type ProjectCard struct {
-	Name, Title, Slug, RepoURL, Description, Homepage, HomepageLabel, SearchText string
+	Name, Title, Initials, Slug, RepoURL, Description, Homepage, HomepageLabel, Language, SearchText string
 }
 
 // CategoryGroup holds a category heading and its active projects.
 type CategoryGroup struct {
-	ID, Title, Summary string
-	Projects           []ProjectCard
+	ID, Title, Summary, Accent   string
+	LandscapeSpan, LandscapeCols int
+	Projects                     []ProjectCard
 }
 
 type categoryMeta struct{ ID, Title, Summary string }
@@ -69,6 +70,7 @@ var knownCategories = []categoryMeta{
 
 type pageData struct {
 	Title, Description, ActiveNav, BaseURL string
+	WideLayout                             bool
 	TotalProjects                          int
 	Categories                             []CategoryGroup
 }
@@ -95,6 +97,10 @@ func Generate(opts Options) error {
 		{"templates/index.html", "index.html", pageData{
 			Title: "GKE Labs", Description: "Open-source experiments, controllers, AI agents, and benchmarks exploring the future of Kubernetes and GKE.",
 			ActiveNav: "projects", BaseURL: baseURL, TotalProjects: total, Categories: categories,
+		}},
+		{"templates/landscape.html", filepath.Join("landscape", "index.html"), pageData{
+			Title: "Landscape · GKE Labs", Description: "Single-screen visual landscape of GKE Labs open-source projects across Kubernetes and GKE.",
+			ActiveNav: "landscape", BaseURL: baseURL, WideLayout: true, TotalProjects: total, Categories: categories,
 		}},
 		{"templates/contributing.html", filepath.Join("contributing", "index.html"), pageData{
 			Title: "Contributing · GKE Labs", Description: "How to contribute to GKE Labs projects, sign the Google CLA, and follow our community guidelines.",
@@ -161,7 +167,7 @@ func groupProjects(list []projects.Project) ([]CategoryGroup, int) {
 
 	used, usedIDs := make(map[string]bool), make(map[string]bool)
 	var groups []CategoryGroup
-	addGroup := func(id, title, summary string, cards []ProjectCard) {
+	addGroup := func(id, title, summary, accent string, cards []ProjectCard) {
 		if len(cards) == 0 {
 			return
 		}
@@ -171,12 +177,16 @@ func groupProjects(list []projects.Project) ([]CategoryGroup, int) {
 			}
 			return strings.Compare(a.Name, b.Name)
 		})
-		groups = append(groups, CategoryGroup{ID: uniqueID(id, usedIDs), Title: title, Summary: summary, Projects: cards})
+		span, cols := landscapeLayout(len(cards))
+		groups = append(groups, CategoryGroup{
+			ID: uniqueID(id, usedIDs), Title: title, Summary: summary, Accent: accent,
+			LandscapeSpan: span, LandscapeCols: cols, Projects: cards,
+		})
 	}
 
-	for _, m := range knownCategories {
+	for i, m := range knownCategories {
 		used[m.Title] = true
-		addGroup(m.ID, m.Title, m.Summary, byTitle[m.Title])
+		addGroup(m.ID, m.Title, m.Summary, fmt.Sprintf("cat-%d", i+1), byTitle[m.Title])
 	}
 	var custom []string
 	for title := range byTitle {
@@ -186,10 +196,21 @@ func groupProjects(list []projects.Project) ([]CategoryGroup, int) {
 	}
 	slices.Sort(custom)
 	for _, title := range custom {
-		addGroup(slugify(title), title, "", byTitle[title])
+		addGroup(slugify(title), title, "", "cat-other", byTitle[title])
 	}
-	addGroup("other-projects", fallbackCategoryTitle, "Additional and newly synced GKE Labs repositories awaiting categorization.", byTitle[fallbackCategoryTitle])
+	addGroup("other-projects", fallbackCategoryTitle, "Additional and newly synced GKE Labs repositories awaiting categorization.", "cat-other", byTitle[fallbackCategoryTitle])
 	return groups, total
+}
+
+func landscapeLayout(count int) (span, cols int) {
+	switch {
+	case count >= 7:
+		return 4, 4
+	case count >= 5:
+		return 4, 3
+	default:
+		return 3, 2
+	}
 }
 
 func toCard(p projects.Project, category string) ProjectCard {
@@ -204,9 +225,32 @@ func toCard(p projects.Project, category string) ProjectCard {
 	}
 	searchParts := append([]string{p.Name, title, slug, desc, category, p.GitHub.Language}, p.GitHub.Topics...)
 	return ProjectCard{
-		Name: p.Name, Title: title, Slug: slug, RepoURL: repoURL, Description: desc,
-		Homepage: homepage, HomepageLabel: label, SearchText: strings.ToLower(strings.Join(searchParts, " ")),
+		Name: p.Name, Title: title, Initials: projectInitials(title, p.Name), Slug: slug, RepoURL: repoURL, Description: desc,
+		Homepage: homepage, HomepageLabel: label, Language: strings.TrimSpace(p.GitHub.Language), SearchText: strings.ToLower(strings.Join(searchParts, " ")),
 	}
+}
+
+func projectInitials(title, name string) string {
+	src := firstNonEmpty(title, name)
+	words := strings.FieldsFunc(src, func(r rune) bool {
+		return !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9'))
+	})
+	if len(words) >= 2 {
+		return strings.ToUpper(words[0][:1] + words[1][:1])
+	}
+	if len(words) == 1 {
+		w := words[0]
+		for i := 1; i < len(w); i++ {
+			if w[i] >= 'A' && w[i] <= 'Z' && w[i-1] >= 'a' && w[i-1] <= 'z' {
+				return strings.ToUpper(w[:1] + w[i:i+1])
+			}
+		}
+		if len(w) >= 2 {
+			return strings.ToUpper(w[:2])
+		}
+		return strings.ToUpper(w)
+	}
+	return "GL"
 }
 
 func renderPage(outDir, relOut, tmplPath string, data pageData) error {

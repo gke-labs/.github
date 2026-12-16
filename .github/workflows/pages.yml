@@ -62,7 +62,7 @@ jobs:
             base_url="${PAGES_BASE_PATH}"
           fi
           go run ./cmd/build-site -projects "$projects_dir" -out dist -base-url "$base_url"
-          for f in index.html contributing/index.html 404.html style.css favicon.svg; do
+          for f in index.html landscape/index.html contributing/index.html 404.html style.css favicon.svg; do
             test -s "dist/$f"
           done
           prefix="${base_url%/}"

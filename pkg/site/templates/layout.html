@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="{{url "favicon.svg"}}">
   <link rel="stylesheet" href="{{url "style.css"}}">
 </head>
-<body>
+<body{{if .WideLayout}} class="page-wide"{{end}}>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{{url "/"}}">
@@ -17,6 +17,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="{{url "/"}}"{{if eq .ActiveNav "projects"}} aria-current="page"{{end}}>Projects</a>
+        <a href="{{url "landscape/"}}"{{if eq .ActiveNav "landscape"}} aria-current="page"{{end}}>Landscape</a>
         <a href="{{url "contributing/"}}"{{if eq .ActiveNav "contributing"}} aria-current="page"{{end}}>Contributing</a>
         <a href="https://github.com/gke-labs">GitHub ↗</a>
       </nav>
@@ -37,6 +38,8 @@
       </p>
       <p class="footer-links">
         <a href="{{url "/"}}">Catalog</a>
+        <span aria-hidden="true">·</span>
+        <a href="{{url "landscape/"}}">Landscape</a>
         <span aria-hidden="true">·</span>
         <a href="{{url "contributing/"}}">Contributing</a>
         <span aria-hidden="true">·</span>
