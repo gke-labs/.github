@@ -48,14 +48,14 @@
         <button type="button" class="landscape-tile" title="{{.Title}}{{if .Description}} — {{.Description}}{{end}}"
           data-search="{{.SearchText}}" data-title="{{.Title}}" data-slug="{{.Slug}}"
           data-category="{{$cat.Title}}" data-description="{{.Description}}" data-repo="{{.RepoURL}}"
-          data-monogram="{{.Monogram}}"{{if .Language}} data-lang="{{.LanguageKey}}" data-lang-label="{{.Language}}"{{end}}
-          {{if .Homepage}}data-homepage="{{.Homepage}}" data-homepage-label="{{.HomepageLabel}}"{{end}}>
+          data-monogram="{{.Monogram}}"{{if .Language}} data-lang="{{.LanguageKey}}" data-lang-label="{{.Language}}"{{end}}{{if gt .Stars 0}} data-stars="{{.Stars}}"{{end}}{{if .Homepage}} data-homepage="{{.Homepage}}" data-homepage-label="{{.HomepageLabel}}"{{end}}>
           <span class="tile-monogram" aria-hidden="true">{{.Monogram}}</span>
           <span class="tile-body">
             <span class="tile-title">{{.Title}}</span>
-            {{if or .Language .Homepage}}
+            {{if or .Language .StarsCompact .Homepage}}
             <span class="tile-meta">
               {{if .Language}}<span class="tile-lang" data-lang="{{.LanguageKey}}"><span class="lang-dot" aria-hidden="true"></span>{{.Language}}</span>{{end}}
+              {{if .StarsCompact}}<span class="tile-stars"><svg class="star-icon" viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 1.4 9.7 5.9 14.5 6.1 10.8 9.1 12 13.7 8 11.1 4 13.7 5.2 9.1 1.5 6.1 6.3 5.9Z"/></svg>{{.StarsCompact}}<span class="sr-only"> {{if eq .Stars 1}}star{{else}}stars{{end}}</span></span>{{end}}
               {{if .Homepage}}<span class="tile-badge">{{.HomepageLabel}}</span>{{end}}
             </span>
             {{end}}
@@ -84,6 +84,7 @@
     <div class="dialog-meta-row">
       <code class="project-repo" id="landscape-dialog-slug"></code>
       <span class="tile-lang dialog-lang" id="landscape-dialog-lang" hidden><span class="lang-dot" aria-hidden="true"></span><span id="landscape-dialog-lang-text"></span></span>
+      <span class="tile-stars dialog-stars" id="landscape-dialog-stars" hidden><svg class="star-icon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 1.4 9.7 5.9 14.5 6.1 10.8 9.1 12 13.7 8 11.1 4 13.7 5.2 9.1 1.5 6.1 6.3 5.9Z"/></svg><span id="landscape-dialog-stars-text"></span></span>
     </div>
     <p class="project-description" id="landscape-dialog-desc"></p>
     <div class="dialog-footer">
@@ -190,6 +191,9 @@
     const langWrap = el('landscape-dialog-lang');
     langWrap.hidden = !d.langLabel;
     if (d.langLabel) { langWrap.dataset.lang = d.lang || ''; el('landscape-dialog-lang-text').textContent = d.langLabel; }
+    const starsWrap = el('landscape-dialog-stars'), stars = Number(d.stars || '0');
+    starsWrap.hidden = !(stars > 0);
+    if (stars > 0) el('landscape-dialog-stars-text').textContent = `${stars.toLocaleString('en-US')} ${plural(stars, 'star', 'stars')}`;
     const desc = el('landscape-dialog-desc');
     desc.textContent = d.description || '';
     desc.hidden = !d.description;

@@ -639,6 +639,173 @@ github:
 	}
 }
 
+func TestLandscapeStarCounts(t *testing.T) {
+	projectsDir := t.TempDir()
+	writeFixtures(t, projectsDir, map[string]string{
+		"high-stars.yaml": `name: high-stars
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/high-stars
+  url: https://github.com/gke-labs/high-stars
+  language: Go
+  stars: 7614
+  archived: false
+`,
+		"exact-thousand.yaml": `name: exact-thousand
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/exact-thousand
+  url: https://github.com/gke-labs/exact-thousand
+  language: Go
+  stars: 1000
+  archived: false
+`,
+		"under-thousand.yaml": `name: under-thousand
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/under-thousand
+  url: https://github.com/gke-labs/under-thousand
+  language: Python
+  stars: 999
+  archived: false
+`,
+		"one-star-only.yaml": `name: one-star-only
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/one-star-only
+  url: https://github.com/gke-labs/one-star-only
+  stars: 1
+  archived: false
+`,
+		"million-stars.yaml": `name: million-stars
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/million-stars
+  url: https://github.com/gke-labs/million-stars
+  stars: 1200000
+  archived: false
+`,
+		"zero-stars.yaml": `name: zero-stars
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/zero-stars
+  url: https://github.com/gke-labs/zero-stars
+  language: Go
+  stars: 0
+  archived: false
+`,
+		"zero-stars-bare.yaml": `name: zero-stars-bare
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/zero-stars-bare
+  url: https://github.com/gke-labs/zero-stars-bare
+  stars: 0
+  archived: false
+`,
+	})
+
+	outDir := filepath.Join(t.TempDir(), "dist")
+	if err := Generate(Options{ProjectsDir: projectsDir, OutDir: outDir, BaseURL: DefaultBaseURL}); err != nil {
+		t.Fatalf("Generate() failed: %v", err)
+	}
+
+	html := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
+	tileRe := regexp.MustCompile(`(?s)<button type="button" class="landscape-tile".*?</button>`)
+	slugRe := regexp.MustCompile(`data-slug="([^"]+)"`)
+	tiles := make(map[string]string)
+	for _, tile := range tileRe.FindAllString(html, -1) {
+		m := slugRe.FindStringSubmatch(tile)
+		if len(m) != 2 {
+			t.Fatalf("landscape tile missing data-slug:\n%s", tile)
+		}
+		tiles[m[1]] = tile
+	}
+
+	cases := []struct {
+		slug          string
+		wantDataStars string
+		wantCompact   string
+		wantUnit      string
+		forbid        []string
+	}{
+		{
+			slug:          "gke-labs/high-stars",
+			wantDataStars: `data-stars="7614"`,
+			wantCompact:   `7.6k`,
+			wantUnit:      ` stars</span>`,
+		},
+		{
+			slug:          "gke-labs/exact-thousand",
+			wantDataStars: `data-stars="1000"`,
+			wantCompact:   `1k`,
+			wantUnit:      ` stars</span>`,
+			forbid:        []string{`1.0k`},
+		},
+		{
+			slug:          "gke-labs/under-thousand",
+			wantDataStars: `data-stars="999"`,
+			wantCompact:   `999`,
+			wantUnit:      ` stars</span>`,
+		},
+		{
+			slug:          "gke-labs/one-star-only",
+			wantDataStars: `data-stars="1"`,
+			wantCompact:   `1`,
+			wantUnit:      ` star</span>`,
+		},
+		{
+			slug:          "gke-labs/million-stars",
+			wantDataStars: `data-stars="1200000"`,
+			wantCompact:   `1.2m`,
+			wantUnit:      ` stars</span>`,
+		},
+		{
+			slug:   "gke-labs/zero-stars",
+			forbid: []string{`data-stars=`, `tile-stars`},
+		},
+		{
+			slug:   "gke-labs/zero-stars-bare",
+			forbid: []string{`data-stars=`, `tile-stars`, `tile-meta`},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.slug, func(t *testing.T) {
+			tile, ok := tiles[tc.slug]
+			if !ok {
+				t.Fatalf("missing rendered landscape tile for %s", tc.slug)
+			}
+			if tc.wantDataStars != "" {
+				if !strings.Contains(tile, tc.wantDataStars) {
+					t.Errorf("tile %s missing %q\ntile:\n%s", tc.slug, tc.wantDataStars, tile)
+				}
+				wantBadge := `</svg>` + tc.wantCompact + `<span class="sr-only">` + tc.wantUnit
+				if !strings.Contains(tile, `class="tile-stars"`) || !strings.Contains(tile, wantBadge) {
+					t.Errorf("tile %s missing star badge %q\ntile:\n%s", tc.slug, wantBadge, tile)
+				}
+			}
+			for _, bad := range tc.forbid {
+				if strings.Contains(tile, bad) {
+					t.Errorf("tile %s unexpectedly contains %q\ntile:\n%s", tc.slug, bad, tile)
+				}
+			}
+		})
+	}
+
+	if got := strings.Count(html, `class="tile-stars"`); got != 5 {
+		t.Errorf("landscape/index.html got %d tile star badges, want 5 (0-star repos omitted)", got)
+	}
+	if !strings.Contains(html, `id="landscape-dialog-stars"`) {
+		t.Errorf("landscape/index.html missing dialog star element")
+	}
+	for _, unsafe := range []string{"innerHTML", "outerHTML", "insertAdjacentHTML"} {
+		if strings.Contains(html, unsafe) {
+			t.Errorf("landscape/index.html must not use %s", unsafe)
+		}
+	}
+	verifyInternalLinks(t, outDir, DefaultBaseURL)
+}
+
 func TestGenerateErrors(t *testing.T) {
 	tmp := t.TempDir()
 	badDir := filepath.Join(tmp, "bad-yaml")

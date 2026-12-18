@@ -25,6 +25,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -52,7 +53,8 @@ type Options struct {
 
 // ProjectCard holds resolved display fields for a single repository card.
 type ProjectCard struct {
-	Name, Title, Slug, RepoURL, Description, Homepage, HomepageLabel, Language, LanguageKey, Monogram, SearchText string
+	Name, Title, Slug, RepoURL, Description, Homepage, HomepageLabel, Language, LanguageKey, Monogram, SearchText, StarsCompact string
+	Stars                                                                                                                       int
 }
 
 // CategoryGroup holds a category heading and its active projects.
@@ -223,12 +225,27 @@ func toCard(p projects.Project, category string) ProjectCard {
 		label = firstNonEmpty(p.HomepageLabel, "Website")
 	}
 	lang := strings.TrimSpace(p.GitHub.Language)
+	stars := max(p.GitHub.Stars, 0)
 	searchParts := append([]string{p.Name, title, slug, desc, category, lang, label}, p.GitHub.Topics...)
 	return ProjectCard{
 		Name: p.Name, Title: title, Slug: slug, RepoURL: repoURL, Description: desc,
 		Homepage: homepage, HomepageLabel: label, Language: lang, LanguageKey: strings.ToLower(lang),
 		Monogram: projectMonogram(title, p.Name), SearchText: strings.ToLower(strings.Join(searchParts, " ")),
+		Stars: stars, StarsCompact: formatCompactStars(stars),
 	}
+}
+
+func formatCompactStars(n int) string {
+	if n <= 0 {
+		return ""
+	}
+	if n < 1000 {
+		return strconv.Itoa(n)
+	}
+	if n >= 999950 {
+		return strings.TrimSuffix(fmt.Sprintf("%.1f", float64(n)/1e6), ".0") + "m"
+	}
+	return strings.TrimSuffix(fmt.Sprintf("%.1f", float64(n)/1e3), ".0") + "k"
 }
 
 func buildQuickFilters(categories []CategoryGroup) []FilterChip {

@@ -32,6 +32,7 @@
   --color-accent-low: #e6f7fb;
   --color-secondary: #29beb0;
   --color-secondary-high: #1fa093;
+  --color-star: #d97706;
   --cat-accent: #64748b;
 }
 
@@ -53,6 +54,7 @@
     --color-accent-low: #102a36;
     --color-secondary: #0f766e;
     --color-secondary-high: #14b8a6;
+    --color-star: #fbbf24;
     --cat-accent: #94a3b8;
   }
 }
@@ -678,8 +680,10 @@ a:hover {
 .tile-monogram { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.65rem; height: 1.65rem; border-radius: 6px; font: 700 0.68rem/1 var(--font-mono); letter-spacing: -0.02em; color: var(--cat-accent); background: color-mix(in srgb, var(--cat-accent) 13%, var(--color-bg)); border: 1px solid color-mix(in srgb, var(--cat-accent) 26%, transparent); }
 .tile-body { display: flex; flex-direction: column; gap: 0.14rem; min-width: 0; flex: 1 1 auto; }
 .tile-title { font-size: 0.77rem; font-weight: 600; line-height: 1.22; color: var(--color-heading); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tile-meta { display: flex; align-items: center; gap: 0.35rem; min-width: 0; flex-wrap: wrap; }
+.tile-meta { display: flex; align-items: center; gap: 0.14rem 0.3rem; min-width: 0; flex-wrap: wrap; }
 .tile-lang { display: inline-flex; align-items: center; gap: 0.24rem; font-size: 0.68rem; line-height: 1.2; color: var(--color-muted); }
+.tile-stars { display: inline-flex; align-items: center; gap: 0.16rem; font-size: 0.67rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--color-muted); white-space: nowrap; }
+.star-icon { color: var(--color-star); flex-shrink: 0; }
 .tile-badge { padding: 0.04rem 0.34rem; border-radius: 999rem; font-size: 0.64rem; font-weight: 600; line-height: 1.3; color: var(--cat-accent); background: color-mix(in srgb, var(--cat-accent) 12%, var(--color-bg)); white-space: nowrap; }
 
 .landscape-dialog {
@@ -703,7 +707,7 @@ a:hover {
 .dialog-close { flex-shrink: 0; width: 1.85rem; height: 1.85rem; border: 1px solid var(--color-border); border-radius: 999rem; background: var(--color-surface); color: var(--color-muted); font-size: 1.1rem; line-height: 1; cursor: pointer; }
 .dialog-close:hover { border-color: var(--cat-accent); color: var(--cat-accent); }
 .dialog-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.dialog-lang { font-size: 0.78rem; padding: 0.1rem 0.45rem; background: var(--color-surface); border: 1px solid var(--color-border-light); border-radius: 5px; }
+.dialog-lang, .dialog-stars { font-size: 0.78rem; padding: 0.1rem 0.45rem; background: var(--color-surface); border: 1px solid var(--color-border-light); border-radius: 5px; }
 .dialog-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; padding-top: 0.65rem; border-top: 1px solid var(--color-border-light); }
 .dialog-footer .project-links { margin-top: 0; padding-top: 0; border-top: 0; }
 .dialog-nav-group { display: inline-flex; align-items: center; gap: 0.35rem; }
