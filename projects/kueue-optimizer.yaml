@@ -18,6 +18,6 @@ description: Agentic evolutionary optimization and deterministic KWOK replay eva
 github:
   fullName: gke-labs/kueue-optimizer
   url: https://github.com/gke-labs/kueue-optimizer
-  language: Python
+  language: Go
   stars: 14
   archived: false
