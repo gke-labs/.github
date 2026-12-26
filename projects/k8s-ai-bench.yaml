@@ -23,5 +23,5 @@ github:
   description: A benchmark to evaluate LLMs on Kubernetes tasks
   pagesURL: https://gke-labs.github.io/k8s-ai-bench/
   language: Go
-  stars: 22
+  stars: 24
   archived: false

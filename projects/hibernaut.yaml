@@ -17,16 +17,19 @@ category: Scheduling, Scaling & Workloads
 github:
   fullName: gke-labs/hibernaut
   url: https://github.com/gke-labs/hibernaut
-  description: Zero-code single-node GPU workload migration on GKE for Spot, Kueue priority preemption, and MultiKueue failover
+  description: Zero-code single-node GPU and x86_64 CPU workload checkpoint/restore on GKE for Spot, Flex-Start, Kueue/PriorityClass preemption, and MultiKueue failover
   language: Go
   topics:
     - ai-training
     - checkpoint-restore
+    - cpu
     - criu
+    - dws-flex-start
     - gke
     - gpu
     - kubernetes
     - kueue
+    - multikueue
     - spot-vms
-  stars: 9
+  stars: 13
   archived: false
