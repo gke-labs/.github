@@ -18,6 +18,6 @@ description: Kubernetes-native interactive dev environments (JupyterLab and VS C
 github:
   fullName: gke-labs/workspaces
   url: https://github.com/gke-labs/workspaces
-  language: TypeScript
+  language: Go
   stars: 5
   archived: false

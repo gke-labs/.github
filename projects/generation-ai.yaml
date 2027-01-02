@@ -20,6 +20,6 @@ github:
   url: https://github.com/gke-labs/generation-ai
   homepage: https://gke-labs.github.io/generation-ai/
   pagesURL: https://gke-labs.github.io/generation-ai/
-  language: Go
-  stars: 3
+  language: Python
+  stars: 4
   archived: false
